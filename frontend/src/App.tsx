@@ -1,21 +1,26 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ProcessingResult } from './api';
 import { UploadTab } from './components/UploadTab';
 import { CameraTab } from './components/CameraTab';
+import { ContinuousScanTab } from './components/ContinuousScanTab';
 import { ResultScreen } from './components/ResultScreen';
 import { ProcessingSpinner } from './components/ProcessingSpinner';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 
-type Tab = 'upload' | 'camera';
+type Tab = 'upload' | 'camera' | 'continuous';
 
 function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="app-footer">
-      &copy; 2026 Augmenta Labs
+      {t('app.footer')}
     </footer>
   );
 }
 
 function App() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<Tab>('upload');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<ProcessingResult | null>(null);
@@ -57,7 +62,8 @@ function App() {
     return (
       <div className="app-container">
         <header className="app-header">
-          <h1 className="app-title">Vial Number Reader</h1>
+          <h1 className="app-title">{t('app.title')}</h1>
+          <LanguageSwitcher />
         </header>
         <ProcessingSpinner />
         <Footer />
@@ -69,7 +75,8 @@ function App() {
     return (
       <div className="app-container">
         <header className="app-header">
-          <h1 className="app-title">Vial Number Reader</h1>
+          <h1 className="app-title">{t('app.title')}</h1>
+          <LanguageSwitcher />
         </header>
         <ResultScreen
           result={result}
@@ -84,7 +91,8 @@ function App() {
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1 className="app-title">Vial Number Reader</h1>
+        <h1 className="app-title">{t('app.title')}</h1>
+        <LanguageSwitcher />
       </header>
 
       {error && (
@@ -95,7 +103,7 @@ function App() {
             onClick={() => setError(null)}
             type="button"
           >
-            Dismiss
+            {t('app.dismiss')}
           </button>
         </div>
       )}
@@ -106,14 +114,21 @@ function App() {
           onClick={() => setActiveTab('upload')}
           type="button"
         >
-          Upload Video
+          {t('app.tabUpload')}
         </button>
         <button
           className={`tab-button ${activeTab === 'camera' ? 'tab-active' : ''}`}
           onClick={() => setActiveTab('camera')}
           type="button"
         >
-          Use Camera
+          {t('app.tabCamera')}
+        </button>
+        <button
+          className={`tab-button ${activeTab === 'continuous' ? 'tab-active' : ''}`}
+          onClick={() => setActiveTab('continuous')}
+          type="button"
+        >
+          {t('continuous.tabLabel')}
         </button>
       </div>
 
@@ -132,6 +147,7 @@ function App() {
             onProcessingError={handleProcessingError}
           />
         )}
+        {activeTab === 'continuous' && <ContinuousScanTab />}
       </div>
 
       <Footer />

@@ -8,8 +8,11 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+import cv2
+import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from app.config import (
     DEBUG_SAVE_FRAMES,
@@ -50,6 +53,17 @@ app.add_middleware(
 )
 
 ALLOWED_EXTENSIONS = {".mp4", ".mov", ".webm"}
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+class PartialRead(BaseModel):
+    text: str
+    confidence: float
+
+
+class MergeReadsRequest(BaseModel):
+    partials: list[PartialRead]
+    frame_count: int | None = None
 
 
 def _ms(start: float) -> int:
@@ -88,6 +102,85 @@ def _process_single_frame(
 @app.get("/health")
 async def health() -> dict:
     return {"status": "healthy", "mode": PROCESSING_MODE}
+
+
+@app.post("/api/process-frame")
+async def process_frame(file: UploadFile = File(...)) -> dict:
+    """Process a single image frame to extract partial vial number reads."""
+    t0 = time.monotonic()
+
+    if file.filename:
+        _, ext = os.path.splitext(file.filename.lower())
+        if ext not in ALLOWED_IMAGE_EXTENSIONS:
+            raise HTTPException(400, f"Invalid image type '{ext}'.")
+
+    contents = await file.read()
+    if len(contents) > 10 * 1024 * 1024:
+        raise HTTPException(400, "Image too large (max 10 MB).")
+
+    try:
+        arr = np.frombuffer(contents, dtype=np.uint8)
+        frame = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+        if frame is None:
+            raise HTTPException(400, "Could not decode image.")
+
+        roi = extract_roi(frame)
+        preprocessed = preprocess_for_ocr(roi)
+        detections = run_ocr(preprocessed)
+
+        partials: list[dict] = []
+        for det in detections:
+            normalized = normalize_text(det["text"])
+            if normalized and len(normalized) >= 2:
+                partials.append({
+                    "text": normalized,
+                    "confidence": round(det["confidence"], 4),
+                })
+
+        logger.info("process-frame: %d partials in %dms", len(partials), _ms(t0))
+        return {"partials": partials}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("Error processing frame")
+        raise HTTPException(500, f"Error processing frame: {e}") from e
+
+
+@app.post("/api/merge-reads")
+async def merge_reads(request: MergeReadsRequest) -> dict:
+    """Merge accumulated partial reads into a final number with confidence."""
+    t0 = time.monotonic()
+
+    partials_dicts = [{"text": p.text, "confidence": p.confidence} for p in request.partials]
+
+    merge_result = merge_partials(partials_dicts)
+    frame_count = request.frame_count or max(len(partials_dicts) // 2, 1)
+    confidence_result = calculate_confidence(
+        partials=partials_dicts,
+        final_number=merge_result["final_number"],
+        frame_count=frame_count,
+    )
+
+    logger.info("merge-reads: %d partials -> '%s' (conf=%.2f) in %dms",
+                len(partials_dicts), merge_result["final_number"],
+                confidence_result["confidence"], _ms(t0))
+
+    return {
+        "final_number": merge_result["final_number"],
+        "display_number": merge_result["display_number"],
+        "confidence": confidence_result["confidence"],
+        "confidence_label": confidence_result["confidence_label"],
+        "candidates": [
+            {
+                "text": c["text"],
+                "count": c["count"],
+                "avg_confidence": c["avg_confidence"],
+                "weighted_score": c["weighted_score"],
+            }
+            for c in merge_result["candidates"]
+        ],
+    }
 
 
 @app.post("/api/process-video")

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ProcessingResult } from '../api';
 import { processVideo } from '../api';
 
@@ -13,6 +14,7 @@ export function UploadTab({
   onProcessingComplete,
   onProcessingError,
 }: UploadTabProps) {
+  const { t } = useTranslation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -21,13 +23,13 @@ export function UploadTab({
   const handleFile = useCallback((file: File) => {
     const validTypes = ['video/mp4', 'video/quicktime', 'video/webm'];
     if (!validTypes.includes(file.type)) {
-      onProcessingError('Invalid file type. Please select an MP4, MOV, or WebM video.');
+      onProcessingError(t('upload.invalidFileType'));
       return;
     }
     setSelectedFile(file);
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
-  }, [onProcessingError]);
+  }, [onProcessingError, t]);
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -77,13 +79,13 @@ export function UploadTab({
       if (result.success) {
         onProcessingComplete(result);
       } else {
-        onProcessingError(result.error || 'Processing failed. Please try again.');
+        onProcessingError(result.error || t('upload.processingFailed'));
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
+      const message = err instanceof Error ? err.message : t('upload.unexpectedError');
       onProcessingError(message);
     }
-  }, [selectedFile, onProcessingStart, onProcessingComplete, onProcessingError]);
+  }, [selectedFile, onProcessingStart, onProcessingComplete, onProcessingError, t]);
 
   return (
     <div className="upload-tab">
@@ -117,9 +119,9 @@ export function UploadTab({
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
             </div>
-            <p className="upload-text">Drag and drop a video file here</p>
-            <p className="upload-subtext">or click to browse</p>
-            <p className="upload-formats">Supported formats: MP4, MOV, WebM</p>
+            <p className="upload-text">{t('upload.dragAndDrop')}</p>
+            <p className="upload-subtext">{t('upload.orClickToBrowse')}</p>
+            <p className="upload-formats">{t('upload.supportedFormats')}</p>
           </div>
         ) : (
           <div className="upload-selected" onClick={(e) => e.stopPropagation()}>
@@ -149,7 +151,7 @@ export function UploadTab({
           disabled={!selectedFile}
           type="button"
         >
-          Process Video
+          {t('upload.processVideo')}
         </button>
         {selectedFile && (
           <button
@@ -157,7 +159,7 @@ export function UploadTab({
             onClick={handleClear}
             type="button"
           >
-            Clear
+            {t('upload.clear')}
           </button>
         )}
       </div>

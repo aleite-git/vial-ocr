@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ProcessingResult } from '../api';
 
 interface ResultScreenProps {
@@ -12,6 +13,7 @@ export function ResultScreen({
   onScanAnother,
   onProcessAnother,
 }: ResultScreenProps) {
+  const { t } = useTranslation();
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const confidenceClass = (): string => {
@@ -27,15 +29,28 @@ export function ResultScreen({
     }
   };
 
+  const confidenceLabel = (): string => {
+    switch (result.confidence_label) {
+      case 'High':
+        return t('result.highConfidence');
+      case 'Medium':
+        return t('result.mediumConfidence');
+      case 'Low':
+        return t('result.lowConfidence');
+      default:
+        return '';
+    }
+  };
+
   return (
     <div className="result-screen">
       <div className="result-card">
-        <h2 className="result-heading">Detected Number:</h2>
+        <h2 className="result-heading">{t('result.detectedNumber')}</h2>
         <p className="result-number">{result.display_number}</p>
 
         <div className="result-meta">
           <span className={`confidence-badge ${confidenceClass()}`}>
-            {result.confidence_label} Confidence
+            {confidenceLabel()}
           </span>
           <span className="confidence-value">
             ({(result.confidence * 100).toFixed(1)}%)
@@ -49,7 +64,7 @@ export function ResultScreen({
               <line x1="12" y1="9" x2="12" y2="13" />
               <line x1="12" y1="17" x2="12.01" y2="17" />
             </svg>
-            <span>Manual review recommended. The reading may not be fully accurate.</span>
+            <span>{t('result.reviewWarning')}</span>
           </div>
         )}
       </div>
@@ -60,14 +75,14 @@ export function ResultScreen({
           onClick={onScanAnother}
           type="button"
         >
-          Scan Another Vial
+          {t('result.scanAnother')}
         </button>
         <button
           className="btn-secondary"
           onClick={onProcessAnother}
           type="button"
         >
-          Process Another Video
+          {t('result.processAnother')}
         </button>
       </div>
 
@@ -77,7 +92,7 @@ export function ResultScreen({
           onClick={() => setDetailsOpen(!detailsOpen)}
           type="button"
         >
-          <span>{detailsOpen ? 'Hide Details' : 'Show Details'}</span>
+          <span>{detailsOpen ? t('result.hideDetails') : t('result.showDetails')}</span>
           <svg
             className={`details-arrow ${detailsOpen ? 'details-arrow-open' : ''}`}
             width="16"
@@ -97,7 +112,7 @@ export function ResultScreen({
           <div className="details-content">
             {result.partials.length > 0 && (
               <div className="details-section">
-                <h4>Partial OCR Reads</h4>
+                <h4>{t('result.partialReads')}</h4>
                 <ul className="partials-list">
                   {result.partials.map((partial, index) => (
                     <li key={index} className="partial-item">
@@ -113,13 +128,16 @@ export function ResultScreen({
 
             {result.candidates.length > 0 && (
               <div className="details-section">
-                <h4>Candidate Alternatives</h4>
+                <h4>{t('result.candidateAlternatives')}</h4>
                 <ul className="candidates-list">
                   {result.candidates.map((candidate, index) => (
                     <li key={index} className="partial-item">
                       <span className="partial-text">{candidate.text}</span>
                       <span className="partial-confidence">
-                        seen {candidate.count}x, {(candidate.avg_confidence * 100).toFixed(1)}%
+                        {t('result.seen', {
+                          count: candidate.count,
+                          confidence: (candidate.avg_confidence * 100).toFixed(1),
+                        })}
                       </span>
                     </li>
                   ))}
@@ -128,8 +146,8 @@ export function ResultScreen({
             )}
 
             <div className="details-section">
-              <h4>Processing Info</h4>
-              <p>{result.partials.length} partial reads extracted</p>
+              <h4>{t('result.processingInfo')}</h4>
+              <p>{t('result.partialReadsExtracted', { count: result.partials.length })}</p>
             </div>
           </div>
         )}

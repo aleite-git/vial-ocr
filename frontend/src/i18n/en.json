@@ -1,0 +1,72 @@
+{
+  "app": {
+    "title": "Vial Number Reader",
+    "footer": "© 2026 Augmenta Labs",
+    "tabUpload": "Upload Video",
+    "tabCamera": "Use Camera",
+    "dismiss": "Dismiss"
+  },
+  "upload": {
+    "invalidFileType": "Invalid file type. Please select an MP4, MOV, or WebM video.",
+    "processingFailed": "Processing failed. Please try again.",
+    "unexpectedError": "An unexpected error occurred.",
+    "dragAndDrop": "Drag and drop a video file here",
+    "orClickToBrowse": "or click to browse",
+    "supportedFormats": "Supported formats: MP4, MOV, WebM",
+    "processVideo": "Process Video",
+    "clear": "Clear"
+  },
+  "camera": {
+    "cameraError": "Could not access camera. Please ensure camera permissions are granted.",
+    "instructions": "Use your camera to record a vial for number detection.",
+    "startCamera": "Start Camera",
+    "placeVial": "Place one vial in the center",
+    "rotateSlow": "Rotate slowly",
+    "keepLabelVisible": "Keep the label visible",
+    "recording": "Recording... {{time}}",
+    "startCapture": "Start Capture",
+    "stopCapture": "Stop Capture",
+    "reviewRecording": "Review Recording",
+    "sendForProcessing": "Send for Processing",
+    "retake": "Retake"
+  },
+  "result": {
+    "detectedNumber": "Detected Number:",
+    "highConfidence": "High Confidence",
+    "mediumConfidence": "Medium Confidence",
+    "lowConfidence": "Low Confidence",
+    "reviewWarning": "Manual review recommended. The reading may not be fully accurate.",
+    "scanAnother": "Scan Another Vial",
+    "processAnother": "Process Another Video",
+    "showDetails": "Show Details",
+    "hideDetails": "Hide Details",
+    "partialReads": "Partial OCR Reads",
+    "candidateAlternatives": "Candidate Alternatives",
+    "seen": "seen {{count}}x, {{confidence}}%",
+    "processingInfo": "Processing Info",
+    "partialReadsExtracted": "{{count}} partial reads extracted"
+  },
+  "processing": {
+    "processingVideo": "Processing video...",
+    "mayTakeAMoment": "This may take a moment"
+  },
+  "continuous": {
+    "tabLabel": "Live Capture",
+    "instructions": "Point your camera at vials to continuously detect numbers.",
+    "startScanning": "Start Scanning",
+    "stopScanning": "Stop Scanning",
+    "scanning": "Scanning...",
+    "detected": "Detected",
+    "confidence": "Confidence",
+    "noReadsYet": "No reads yet — show a vial to the camera",
+    "lockedIn": "Locked in!",
+    "newVialDetected": "New vial detected",
+    "results": "Results",
+    "noResults": "No vials scanned yet",
+    "clearAll": "Clear All",
+    "copyAll": "Copy All",
+    "copied": "Copied!",
+    "delete": "Delete",
+    "cameraError": "Could not access camera. Please ensure camera permissions are granted."
+  }
+}

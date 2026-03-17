@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ProcessingResult } from '../api';
 import { processVideo } from '../api';
 
@@ -15,6 +16,7 @@ export function CameraTab({
   onProcessingComplete,
   onProcessingError,
 }: CameraTabProps) {
+  const { t } = useTranslation();
   const [cameraState, setCameraState] = useState<CameraState>('idle');
   const [elapsedTime, setElapsedTime] = useState(0);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
@@ -82,11 +84,9 @@ export function CameraTab({
       }
       setCameraState('previewing');
     } catch {
-      setCameraError(
-        'Could not access camera. Please ensure camera permissions are granted.'
-      );
+      setCameraError(t('camera.cameraError'));
     }
-  }, []);
+  }, [t]);
 
   const handleStartCapture = useCallback(() => {
     if (!streamRef.current) return;
@@ -151,13 +151,13 @@ export function CameraTab({
       if (result.success) {
         onProcessingComplete(result);
       } else {
-        onProcessingError(result.error || 'Processing failed. Please try again.');
+        onProcessingError(result.error || t('upload.processingFailed'));
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
+      const message = err instanceof Error ? err.message : t('upload.unexpectedError');
       onProcessingError(message);
     }
-  }, [recordedBlob, onProcessingStart, onProcessingComplete, onProcessingError]);
+  }, [recordedBlob, onProcessingStart, onProcessingComplete, onProcessingError, t]);
 
   const formatTime = (seconds: number): string => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -176,14 +176,14 @@ export function CameraTab({
       {cameraState === 'idle' && (
         <div className="camera-idle">
           <p className="camera-instructions-text">
-            Use your camera to record a vial for number detection.
+            {t('camera.instructions')}
           </p>
           <button
             className="btn-primary"
             onClick={handleStartCamera}
             type="button"
           >
-            Start Camera
+            {t('camera.startCamera')}
           </button>
         </div>
       )}
@@ -201,14 +201,14 @@ export function CameraTab({
             {cameraState === 'recording' && (
               <div className="recording-badge">
                 <span className="recording-dot" />
-                <span>Recording... {formatTime(elapsedTime)}</span>
+                <span>{t('camera.recording', { time: formatTime(elapsedTime) })}</span>
               </div>
             )}
             {cameraState === 'previewing' && (
               <div className="camera-overlay-instructions">
-                <p>Place one vial in the center</p>
-                <p>Rotate slowly</p>
-                <p>Keep the label visible</p>
+                <p>{t('camera.placeVial')}</p>
+                <p>{t('camera.rotateSlow')}</p>
+                <p>{t('camera.keepLabelVisible')}</p>
               </div>
             )}
           </div>
@@ -220,7 +220,7 @@ export function CameraTab({
                 onClick={handleStartCapture}
                 type="button"
               >
-                Start Capture
+                {t('camera.startCapture')}
               </button>
             )}
             {cameraState === 'recording' && (
@@ -229,7 +229,7 @@ export function CameraTab({
                 onClick={handleStopCapture}
                 type="button"
               >
-                Stop Capture
+                {t('camera.stopCapture')}
               </button>
             )}
           </div>
@@ -238,7 +238,7 @@ export function CameraTab({
 
       {cameraState === 'review' && reviewUrl && (
         <div className="camera-review">
-          <h3 className="review-title">Review Recording</h3>
+          <h3 className="review-title">{t('camera.reviewRecording')}</h3>
           <div className="video-preview-container">
             <video
               ref={reviewVideoRef}
@@ -253,14 +253,14 @@ export function CameraTab({
               onClick={handleSendForProcessing}
               type="button"
             >
-              Send for Processing
+              {t('camera.sendForProcessing')}
             </button>
             <button
               className="btn-secondary"
               onClick={handleRetake}
               type="button"
             >
-              Retake
+              {t('camera.retake')}
             </button>
           </div>
         </div>

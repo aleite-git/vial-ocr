@@ -1,0 +1,72 @@
+{
+  "app": {
+    "title": "Lector de Números de Viales",
+    "footer": "© 2026 Augmenta Labs",
+    "tabUpload": "Subir Video",
+    "tabCamera": "Usar Cámara",
+    "dismiss": "Cerrar"
+  },
+  "upload": {
+    "invalidFileType": "Tipo de archivo no válido. Seleccione un video MP4, MOV o WebM.",
+    "processingFailed": "Error en el procesamiento. Intente de nuevo.",
+    "unexpectedError": "Ocurrió un error inesperado.",
+    "dragAndDrop": "Arrastra y suelta un archivo de video aquí",
+    "orClickToBrowse": "o haz clic para buscar",
+    "supportedFormats": "Formatos compatibles: MP4, MOV, WebM",
+    "processVideo": "Procesar Video",
+    "clear": "Limpiar"
+  },
+  "camera": {
+    "cameraError": "No se pudo acceder a la cámara. Asegúrese de otorgar permisos de cámara.",
+    "instructions": "Usa tu cámara para grabar un vial y detectar el número.",
+    "startCamera": "Iniciar Cámara",
+    "placeVial": "Coloca un vial en el centro",
+    "rotateSlow": "Gira lentamente",
+    "keepLabelVisible": "Mantén la etiqueta visible",
+    "recording": "Grabando... {{time}}",
+    "startCapture": "Iniciar Captura",
+    "stopCapture": "Detener Captura",
+    "reviewRecording": "Revisar Grabación",
+    "sendForProcessing": "Enviar para Procesar",
+    "retake": "Repetir"
+  },
+  "result": {
+    "detectedNumber": "Número Detectado:",
+    "highConfidence": "Confianza Alta",
+    "mediumConfidence": "Confianza Media",
+    "lowConfidence": "Confianza Baja",
+    "reviewWarning": "Se recomienda revisión manual. La lectura puede no ser completamente precisa.",
+    "scanAnother": "Escanear Otro Vial",
+    "processAnother": "Procesar Otro Video",
+    "showDetails": "Mostrar Detalles",
+    "hideDetails": "Ocultar Detalles",
+    "partialReads": "Lecturas OCR Parciales",
+    "candidateAlternatives": "Alternativas Candidatas",
+    "seen": "visto {{count}}x, {{confidence}}%",
+    "processingInfo": "Información de Procesamiento",
+    "partialReadsExtracted": "{{count}} lecturas parciales extraídas"
+  },
+  "processing": {
+    "processingVideo": "Procesando video...",
+    "mayTakeAMoment": "Esto puede tomar un momento"
+  },
+  "continuous": {
+    "tabLabel": "Captura en Vivo",
+    "instructions": "Apunta tu cámara a los viales para detectar números continuamente.",
+    "startScanning": "Iniciar Escaneo",
+    "stopScanning": "Detener Escaneo",
+    "scanning": "Escaneando...",
+    "detected": "Detectado",
+    "confidence": "Confianza",
+    "noReadsYet": "Sin lecturas aún — muestra un vial a la cámara",
+    "lockedIn": "¡Registrado!",
+    "newVialDetected": "Nuevo vial detectado",
+    "results": "Resultados",
+    "noResults": "Ningún vial escaneado aún",
+    "clearAll": "Limpiar Todo",
+    "copyAll": "Copiar Todo",
+    "copied": "¡Copiado!",
+    "delete": "Eliminar",
+    "cameraError": "No se pudo acceder a la cámara. Asegúrese de otorgar permisos de cámara."
+  }
+}
